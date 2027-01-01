@@ -1,77 +1,30 @@
-//
-//  CatFlipCardView.swift
-//  MyCat
-//
-//  Created by Sai Vikshit Kode on 10/30/25.
-//
-
 import SwiftUI
 
-struct CatFlipCardView: View {
-    
+struct CatProfileView: View {
     let cat: CatModel
-    @State private var flipped = false
-    @State private var rotation = 0.0
-    @State private var catFact: CatFactModel?
-    
+
     var body: some View {
-        ZStack {
-            if rotation <= 90 {
-                CatImageView(cat: cat)
-                    .frame(width: 300, height: 300)
-            } else {
-                RoundedRectangle(cornerRadius: 25)
-                    .fill(Color.catColor)
-                    .overlay(
-                        VStack(spacing: 8) {
-                            Spacer()
-                            Text("Did you know?")
-                                .font(.headline)
-                                .foregroundStyle(.white)
-                            
-                            Spacer()
-
-                            CatFactView()
-                        }.allowsHitTesting(false)
-                        .padding()
-                    )
-                    .rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Color.clear
+                    .aspectRatio(0.81, contentMode: .fit)
+                    .overlay { CatImageView(cat: cat) }
+                    .clipShape(.rect(cornerRadius: 26))
+                Text("Meet \(cat.name)")
+                    .font(.largeTitle.bold())
+                    .padding(.top, 22)
+                Text(cat.id == "milo" ? "Cat of the day" : "Featured cat")
+                    .font(.callout.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 8)
+                CatFactView(featured: cat.id == "milo")
+                    .padding(.top, 28)
             }
+            .frame(maxWidth: 520, alignment: .leading)
+            .padding(.horizontal, 18)
+            .padding(.bottom, 24)
+            .frame(maxWidth: .infinity)
         }
-        .frame(width: 300, height: 300)
-        .rotation3DEffect(.degrees(rotation), axis: (x: 0, y: 1, z: 0))
-        .padding()
-        .onTapGesture { flipCard() }
+        .scrollBounceBehavior(.basedOnSize)
     }
-    
-    private func flipCard() {
-        withAnimation(.spring(response: 0.6, dampingFraction: 0.7, blendDuration: 0.3)) {
-            rotation += 180
-        }
-        
-        flipped.toggle()
-        
-        if flipped && catFact == nil {
-            Task {
-                catFact = try? await fetchCatFact()
-            }
-        }
-        
-        if rotation >= 360 {
-            rotation -= 360
-        }
-    }
-    
 }
-
-#Preview {
-    CatFlipCardView(
-        cat: CatModel(
-            id: "1",
-            url: "https://cdn2.thecatapi.com/images/MTY3ODIyMQ.jpg",
-            width: 400,
-            height: 400
-        )
-    )
-}
-

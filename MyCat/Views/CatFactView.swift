@@ -1,58 +1,16 @@
-//
-//  CatFactView.swift
-//  MyCat
-//
-//  Created by Sai Vikshit Kode on 10/29/25.
-//
-
 import SwiftUI
 
 struct CatFactView: View {
-    
-    @State private var catFact: CatFactModel?
-    
-    var body: some View {
-        Group {
-            if let fact = catFact {
-                DynamicFactContainer(text: fact.fact)
-            } else {
-                ProgressView("Loading Cat Fact...")
-                    .foregroundColor(.white)
-            }
-        }
-        .task {
-            catFact = try? await fetchCatFact()
-        }
-    }
-}
-
-struct DynamicFactContainer: View {
-    let text: String
+    let featured: Bool
+    @State private var fact: String?
 
     var body: some View {
-        GeometryReader { geo in
-            ScrollView {
-                VStack {
-                    Text(text)
-                        .font(.body)
-                        .foregroundColor(.white)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 12)
-
-                    Spacer()
-                }
-                .frame(
-                    maxWidth: .infinity,
-                    minHeight: geo.size.height,
-                    alignment: .top
-                )
+        Text(fact ?? "A cat’s whiskers help it sense what’s nearby, even in the dark.")
+            .font(.title2.weight(.medium))
+            .lineSpacing(3)
+            .task {
+                guard !featured, fact == nil else { return }
+                fact = try? await fetchCatFact().fact
             }
-        }
-        .frame(height: 180)
     }
-}
-
-
-#Preview {
-    CatFactView()
 }
