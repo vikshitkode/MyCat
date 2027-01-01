@@ -25,7 +25,7 @@ struct CatAboutView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                     .frame(width: 100, height: 100)
                 
-                Text("My Cat").phaseAnimator(0...rainbowColors.count) { view, phase in
+                Text("MyCatzy").phaseAnimator(0...rainbowColors.count) { view, phase in
                     view.foregroundStyle(
                         LinearGradient(
                             colors: shiftedColors(rainbowColors, by: phase),
@@ -44,7 +44,7 @@ struct CatAboutView: View {
             }
             
             Text("""
-                    MyCat lets you explore random cat images from the Cat API. Enjoy scrolling through adorable cat photos and learn more about your favorite pets!
+                    Swipe to meet more cats and read their facts. Tap the heart to save your favorites. Photos from The Cat API and Unsplash. Facts from catfact.ninja.
                     """)
                     .font(.system(size: 16))
                     .multilineTextAlignment(.center)
